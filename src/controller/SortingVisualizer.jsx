@@ -11,6 +11,7 @@ export default class SortingVisualizer extends React.Component {
         super(props)
         this.state = {
             array: [],
+            sortType: "Selection"
         }
     }
     
@@ -29,18 +30,30 @@ export default class SortingVisualizer extends React.Component {
     }
 
     sort() {
+        const { sortType, array } = this.state;
 
+            if (sortType === "Selection") {
+                this.selectionSort();
+            } else if (sortType === "Bubble") {
+                this.bubbleSort();
+        }
     }
     
+    handleChange = (event) => {
+        this.setState({ sortType: event.target.value });
+    }
+    
+    timeout(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
 
     render() {
         const {array, sortType} = this.state;
-        
         return (
             <div>
                 <div className='buttons'>
                      <button onClick={() => this.reset()}>Reset</button>
-                     <select name = "sortingOption" value={sortType} onChange={handleChange}>
+                     <select name = "sortingOption" value={sortType} onChange={this.handleChange}>
                         <option value ="Selection">SELECTION</option>
                         <option value ="Bubble">BUBBLE</option>
                      </select>
@@ -62,5 +75,42 @@ export default class SortingVisualizer extends React.Component {
         );
     }
 
+    async selectionSort() {
+        const {array} = this.state;
+        for (let i = 0; i < array.length; i++) {
+            let min_index = i;
+            for (let n = i + 1; n < array.length; n++) {
+                if (array[n] < array[min_index]) {
+                    min_index = n;
+                }
+            }
+            if (min_index !== i) {
+                let temp = array[i];
+                array[i] = array[min_index];
+                array[min_index] = temp;
+            }
+            this.setState({array});
+            await this.timeout(100);
+        }
+        
+    }
 
+    async bubbleSort() {
+        const {array} = this.state;
+        for (let i = 0; i < array.length - 1; i++) {
+            let swap = false;
+            for (let n = 0; n < array.length - i - 1; n++) {
+                if (array[n] > array[n + 1]) {
+                    let temp = array[n];
+                    array[n] = array[n + 1];
+                    array[n + 1] = temp;
+                    swap = true;
+                }
+                this.setState({array});
+                await this.timeout(50);
+            }
+            if (!swap) break;
+        }
+        this.setState({array})
+    }
 }
