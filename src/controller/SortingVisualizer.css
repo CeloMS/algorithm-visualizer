@@ -1,0 +1,25 @@
+.buttons {
+    display: flex;
+    justify-content: left;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.buttons button {
+    margin: 0 0px 0px 0px;
+}
+.buttons select {
+    margin: 0 1% 0px 1%;
+}
+
+.array-container {
+    display: inline-block;
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
+    right: 0px;
+}
+
+.array-bar {
+    width: 5px;
+    display: inline-block;
+    margin: 0 1px 0px 1px;
+}
