@@ -11,7 +11,9 @@ export default class SortingVisualizer extends React.Component {
         super(props)
         this.state = {
             array: [],
-            sortType: "Selection"
+            sortType: "Selection",
+            isSortDisabled: false,
+            isResetDisabled: false,
         }
     }
     
@@ -28,7 +30,15 @@ export default class SortingVisualizer extends React.Component {
         }
         this.setState({array});
     }
-
+  
+    handleChange = (event) => {
+        this.setState({ sortType: event.target.value });
+    }
+    
+    timeout(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    
     sort() {
         const { sortType, array } = this.state;
 
@@ -38,26 +48,19 @@ export default class SortingVisualizer extends React.Component {
                 this.bubbleSort();
         }
     }
-    
-    handleChange = (event) => {
-        this.setState({ sortType: event.target.value });
-    }
-    
-    timeout(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
+  
 
     render() {
-        const {array, sortType} = this.state;
+        const {array, sortType, isSortDisabled, isResetDisabled} = this.state;
         return (
             <div>
                 <div className='buttons'>
-                     <button onClick={() => this.reset()}>Reset</button>
+                     <button onClick={() => this.reset()} disabled={isResetDisabled}>Reset</button>
                      <select name = "sortingOption" value={sortType} onChange={this.handleChange}>
                         <option value ="Selection">SELECTION</option>
                         <option value ="Bubble">BUBBLE</option>
                      </select>
-                     <button onClick={() => this.sort()}>Sort</button>
+                     <button onClick={() => this.sort()} disabled={isSortDisabled}>Sort</button>
                 </div>
                 <div className="array-container">
                     {array.map((value, idx) => (
@@ -77,6 +80,8 @@ export default class SortingVisualizer extends React.Component {
 
     async selectionSort() {
         const {array} = this.state;
+        this.setState({isResetDisabled: true});
+        this.setState({isSortDisabled: true});
         for (let i = 0; i < array.length; i++) {
             let min_index = i;
             for (let n = i + 1; n < array.length; n++) {
@@ -92,11 +97,14 @@ export default class SortingVisualizer extends React.Component {
             this.setState({array});
             await this.timeout(100);
         }
-        
+        this.setState({isResetDisabled:false});
+        this.setState({isSortDisabled:false});
     }
 
     async bubbleSort() {
         const {array} = this.state;
+        this.setState({isResetDisabled: true});
+        this.setState({isSortDisabled: true});
         for (let i = 0; i < array.length - 1; i++) {
             let swap = false;
             for (let n = 0; n < array.length - i - 1; n++) {
@@ -107,10 +115,12 @@ export default class SortingVisualizer extends React.Component {
                     swap = true;
                 }
                 this.setState({array});
-                await this.timeout(50);
+                await this.timeout(0);
             }
             if (!swap) break;
         }
         this.setState({array})
+        this.setState({isResetDisabled:false});
+        this.setState({isSortDisabled:false});
     }
 }
